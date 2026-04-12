@@ -1,0 +1,11 @@
+# Claude Code local settings (may contain tokens)
+.claude/
+
+# Playwright MCP logs and snapshots
+.playwright-mcp/
+
+# Temporary QA screenshots
+*.png
+
+# trend-games is its own git repo (mrgoroz/trend-games)
+trend-games/
