@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pact — Trivia Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .container {
+      width: 100%;
+      max-width: 640px;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      padding: 36px 32px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #e94560;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 1rem;
+      color: #a8b2c1;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      background: #e94560;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      letter-spacing: 0.5px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(90deg, #e94560, #c0392b);
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(233,69,96,0.4);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 20px rgba(233,69,96,0.6); }
+    .btn-option {
+      background: rgba(255,255,255,0.06);
+      color: #e0e6f0;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      margin-bottom: 12px;
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 0.97rem;
+      font-weight: 500;
+      border-radius: 10px;
+    }
+    .btn-option:hover:not(:disabled) {
+      background: rgba(255,255,255,0.13);
+      border-color: rgba(255,255,255,0.35);
+    }
+    .btn-option:disabled { cursor: default; }
+    .btn-option.correct {
+      background: rgba(39,174,96,0.25);
+      border-color: #27ae60;
+      color: #2ecc71;
+    }
+    .btn-option.wrong {
+      background: rgba(231,76,60,0.2);
+      border-color: #e74c3c;
+      color: #e74c3c;
+    }
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+      height: 8px;
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #f39c12);
+      border-radius: 8px;
+      transition: width 0.4s ease;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: #a8b2c1;
+    }
+    .hud .score { font-weight: 700; color: #f39c12; font-size: 1rem; }
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.55;
+      color: #e8edf5;
+      margin-bottom: 24px;
+    }
+    .feedback {
+      text-align: center;
+      font-size: 0.93rem;
+      min-height: 28px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      color: #a8b2c1;
+    }
+    .feedback.correct-msg { color: #2ecc71; }
+    .feedback.wrong-msg { color: #e74c3c; }
+    .result-icon {
+      font-size: 4rem;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .result-score {
+      text-align: center;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #f39c12;
+      margin-bottom: 8px;
+    }
+    .result-label {
+      text-align: center;
+      font-size: 1rem;
+      color: #a8b2c1;
+      margin-bottom: 24px;
+    }
+    .result-msg {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+    .hidden { display: none !important; }
+
+    @media (max-width: 400px) {
+      .card { padding: 24px 18px; }
+      h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+
+    <!-- START SCREEN -->
+    <div id="screen-start">
+      <div class="badge">Politics Trivia</div>
+      <h1>Pact</h1>
+      <p class="subtitle">
+        International alliances and pacts are shaping world events — from Pakistan's military deployment to Saudi Arabia, to the fragile US-Iran ceasefire. How well do you know global pacts?
+      </p>
+      <p style="color:#a8b2c1; font-size:0.9rem; margin-bottom:28px;">5 questions &nbsp;·&nbsp; Test your knowledge</p>
+      <button class="btn btn-primary" onclick="startGame()">Play Now</button>
+    </div>
+
+    <!-- QUESTION SCREEN -->
+    <div id="screen-question" class="hidden">
+      <div class="hud">
+        <span id="q-counter">Question 1 / 5</span>
+        <span class="score">Score: <span id="score-display">0</span></span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="question-text" id="question-text"></div>
+      <div id="options-container"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn btn-primary hidden" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="hidden">
+      <div class="result-icon" id="result-icon"></div>
+      <div class="result-score" id="result-score"></div>
+      <div class="result-label">out of 5 correct</div>
+      <div class="result-msg" id="result-msg"></div>
+      <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      q: "Which country recently deployed fighter jets and approximately 13,000 troops to Saudi Arabia amid a fragile US-Iran ceasefire?",
+      options: ["Pakistan", "Turkey", "Jordan", "Egypt"],
+      answer: 0,
+      explanation: "Pakistan sent fighter jets and troops to Saudi Arabia as regional tensions escalated during the US-Iran ceasefire period."
+    },
+    {
+      q: "NATO's Article 5 is a collective defense pact stating that an attack on one member is considered an attack on whom?",
+      options: ["The two largest members", "All member nations", "The founding members only", "The host nation only"],
+      answer: 1,
+      explanation: "Article 5 of the NATO treaty is the collective defense clause — an attack on one is an attack on all."
+    },
+    {
+      q: "The Warsaw Pact, a Cold War military alliance and counterpart to NATO, was led by which country?",
+      options: ["China", "East Germany", "Soviet Union", "Yugoslavia"],
+      answer: 2,
+      explanation: "The Warsaw Pact (1955–1991) was a collective defense treaty among Soviet-aligned Eastern Bloc nations, led by the Soviet Union."
+    },
+    {
+      q: "Which historic agreement, signed in 1648, ended the Thirty Years' War and established the modern concept of national sovereignty through a system of pacts between states?",
+      options: ["Treaty of Paris", "Congress of Vienna", "Treaty of Versailles", "Peace of Westphalia"],
+      answer: 3,
+      explanation: "The Peace of Westphalia (1648) is the foundation of the modern international system, establishing the principle of national sovereignty."
+    },
+    {
+      q: "The Abraham Accords, signed in 2020, were normalization agreements between Israel and which group of countries?",
+      options: ["Iran, Iraq, and Turkey", "UAE, Bahrain, Sudan, and Morocco", "Saudi Arabia, Qatar, and Kuwait", "Egypt, Jordan, and Lebanon"],
+      answer: 1,
+      explanation: "The Abraham Accords normalized relations between Israel and the UAE, Bahrain, Sudan, and Morocco — a major shift in Middle East diplomacy."
+    }
+  ];
+
+  let currentQ = 0;
+  let score = 0;
+  let answered = false;
+
+  function startGame() {
+    currentQ = 0;
+    score = 0;
+    answered = false;
+    show('screen-question');
+    hide('screen-start');
+    hide('screen-result');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    const q = questions[currentQ];
+    document.getElementById('q-counter').textContent = `Question ${currentQ + 1} / ${questions.length}`;
+    document.getElementById('score-display').textContent = score;
+    document.getElementById('progress-bar').style.width = `${(currentQ / questions.length) * 100}%`;
+    document.getElementById('question-text').textContent = q.q;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('next-btn').classList.add('hidden');
+
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-option';
+      btn.textContent = opt;
+      btn.onclick = () => selectAnswer(i);
+      container.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(index) {
+    if (answered) return;
+    answered = true;
+    const q = questions[currentQ];
+    const buttons = document.querySelectorAll('#options-container .btn-option');
+    buttons.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedback');
+    if (index === q.answer) {
+      score++;
+      buttons[index].classList.add('correct');
+      fb.textContent = '✓ Correct! ' + q.explanation;
+      fb.className = 'feedback correct-msg';
+    } else {
+      buttons[index].classList.add('wrong');
+      buttons[q.answer].classList.add('correct');
+      fb.textContent = '✗ Wrong. ' + q.explanation;
+      fb.className = 'feedback wrong-msg';
+    }
+
+    document.getElementById('score-display').textContent = score;
+
+    if (currentQ < questions.length - 1) {
+      document.getElementById('next-btn').classList.remove('hidden');
+    } else {
+      setTimeout(showResult, 1400);
+    }
+  }
+
+  function nextQuestion() {
+    currentQ++;
+    renderQuestion();
+  }
+
+  function showResult() {
+    hide('screen-question');
+    show('screen-result');
+
+    document.getElementById('progress-bar').style.width = '100%';
+    document.getElementById('result-score').textContent = score;
+
+    let icon, msg;
+    if (score === 5) {
+      icon = '🏆';
+      msg = 'Perfect score! You\'re a global diplomacy expert!';
+    } else if (score >= 3) {
+      icon = '🌍';
+      msg = 'Well done! You have a solid grasp of international pacts.';
+    } else {
+      icon = '📖';
+      msg = 'Keep learning! Global pacts shape the world we live in.';
+    }
+
+    document.getElementById('result-icon').textContent = icon;
+    document.getElementById('result-msg').textContent = msg;
+  }
+
+  function restartGame() {
+    hide('screen-result');
+    startGame();
+  }
+
+  function show(id) { document.getElementById(id).classList.remove('hidden'); }
+  function hide(id) { document.getElementById(id).classList.add('hidden'); }
+</script>
+</body>
+</html>
